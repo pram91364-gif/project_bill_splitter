@@ -1,0 +1,163 @@
+{
+  "users": [
+    {
+      "name": "mmg1",
+      "email": "mmg1@gmail.com",
+      "password": "15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+    },
+    {
+      "name": "Test User",
+      "email": "test@example.com",
+      "password": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f",
+      "avatar": "none"
+    }
+  ],
+  "login_logs": [
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-22T12:03:06.807317",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    },
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-22T09:25:35.273939",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    },
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-22T09:23:19.832342",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    },
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-21T16:00:12.718815",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    },
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-21T15:59:10.158581",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    },
+    {
+      "email": "test@example.com",
+      "time": "2026-04-21T15:58:01.421968",
+      "device": "python-requests/2.33.1"
+    },
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-21T15:51:31.118080",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    },
+    {
+      "email": "mmg1@gmail.com",
+      "time": "2026-04-21T15:42:31.258434",
+      "device": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb"
+    }
+  ],
+  "user_data": {
+    "mmg1@gmail.com": {
+      "members": [
+        {
+          "id": "MEM_1776766351258",
+          "isOwner": true,
+          "name": "mmg1"
+        },
+        {
+          "id": "MEM_1776766814867",
+          "isOwner": false,
+          "name": "Test Member"
+        },
+        {
+          "id": "MEM_1776766898531",
+          "isOwner": false,
+          "name": "b"
+        }
+      ],
+      "expenses": [
+        {
+          "id": "EXP_1776830154063",
+          "desc": "chichi",
+          "amount": 2956.0,
+          "cat": "🍽️ Food",
+          "paidBy": "mmg1",
+          "date": "2026-04-22T09:25:54.063095",
+          "splitType": "equal",
+          "splitDetails": {
+            "mmg1": 985.3333333333334,
+            "Test Member": 985.3333333333334,
+            "b": 985.3333333333334
+          }
+        }
+      ],
+      "historyList": [
+        {
+          "date": "2026-04-21T16:01:30.205887",
+          "expenseCount": 3,
+          "id": "SET_1776767490205",
+          "totalSpend": 7600,
+          "transactions": [
+            {
+              "amount": 1933.3333333333335,
+              "from": "b",
+              "to": "mmg1"
+            },
+            {
+              "amount": 533.333333333333,
+              "from": "Test Member",
+              "to": "mmg1"
+            }
+          ]
+        },
+        {
+          "date": "2026-04-21T15:52:45.417700",
+          "expenseCount": 3,
+          "id": "SET_1776766965417",
+          "totalSpend": 46700,
+          "transactions": [
+            {
+              "amount": 15111.666666666666,
+              "from": "b",
+              "to": "Test Member"
+            },
+            {
+              "amount": 14566.666666666666,
+              "from": "mmg1",
+              "to": "Test Member"
+            }
+          ]
+        }
+      ]
+    },
+    "test@example.com": {
+      "members": [
+        {
+          "id": "MEM_1776767281422",
+          "name": "Test User",
+          "isOwner": true
+        },
+        {
+          "id": "MEM_1776767285490",
+          "name": "Alice",
+          "isOwner": false
+        }
+      ],
+      "expenses": [
+        {
+          "id": "EXP_1776767287520",
+          "desc": "Test Dinner",
+          "amount": 100.0,
+          "cat": "🍽️ Food",
+          "paidBy": "Test User",
+          "date": "2026-04-21T15:58:07.520077",
+          "splitType": "equal",
+          "splitDetails": {
+            "Test User": 50.0,
+            "Alice": 50.0
+          }
+        }
+      ],
+      "historyList": []
+    }
+  }
+}

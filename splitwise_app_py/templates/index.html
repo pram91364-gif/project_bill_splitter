@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SplitWise Pro — Advanced Group Expenses</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F7F8FA;
+  --surface: rgba(255, 255, 255, 0.85);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(243, 244, 246, 0.8);
+  --border: rgba(0, 0, 0, 0.06);
+  --border-focus: rgba(79, 70, 229, 0.3);
+  --text: #2D3748;
+  --muted: #718096;
+  --accent: #4F46E5;
+  --accent-warm: #FF7A59;
+  --accent-glow: rgba(79, 70, 229, 0.25);
+  --green: #10B981;
+  --red: #F43F5E;
+  --purple: #8B5CF6;
+  --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.06);
+  --blur: blur(20px);
+}
+
+body {
+  background: var(--bg);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.08), transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(255, 122, 89, 0.08), transparent 40%);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+
+/* ───── PAGE SYSTEM ───── */
+.page { display: none; min-height: 100vh; flex-direction: column; }
+.page.active { display: flex; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ───── AUTH SCREENS ───── */
+.auth-wrap {
+  flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: var(--surface);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: var(--shadow);
+}
+.auth-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.auth-logo-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  position: relative; overflow: hidden;
+}
+.auth-logo-icon::after {
+  content: ''; position: absolute; inset: 4px; border-radius: 10px;
+  background: var(--surface-solid);
+}
+.auth-logo-icon::before {
+  content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm)); z-index: 2;
+}
+.auth-logo-text { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.auth-logo-text span { font-weight: 300; }
+
+.auth-card h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+.auth-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
+
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px;
+}
+.form-input {
+  width: 100%; background: #FFFFFF; border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-family: 'Outfit', sans-serif;
+  font-size: 1rem; padding: 14px 16px; outline: none; transition: all 0.2s;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+.form-input:focus { border-color: var(--accent); background: #FFFFFF; box-shadow: 0 0 0 3px var(--accent-glow); }
+select.form-input { cursor: pointer; appearance: none; }
+
+.btn {
+  width: 100%; padding: 14px; border: none; border-radius: 12px;
+  font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary {
+  background: var(--text); color: var(--surface-solid);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+.btn-accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm)); color: #FFFFFF;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.btn-accent:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(79, 70, 229, 0.3); }
+
+.auth-switch { text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--muted); }
+.auth-switch a { color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; }
+.auth-switch a:hover { text-decoration: underline; }
+
+/* ───── DASHBOARD SYSTEM ───── */
+.topbar {
+  background: var(--surface); backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 70px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-brand { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; font-weight: 800; }
+.topbar-brand .icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.topbar-brand .icon::after {
+  content: ''; position: absolute; inset: 3px; border-radius: 6px;
+  background: var(--surface-solid);
+}
+.topbar-brand .icon::before {
+  content: ''; position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm)); z-index: 2;
+}
+.topbar-nav { display: flex; gap: 12px; }
+.nav-btn {
+  background: transparent; border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 16px; color: var(--text); font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-btn:hover { background: var(--surface-hover); border-color: var(--border-focus); }
+.nav-btn.special { background: rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.2); color: var(--accent); }
+.nav-btn.special:hover { background: rgba(0, 240, 255, 0.15); border-color: var(--accent); }
+
+.user-profile { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.user-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; color: #FFFFFF;
+}
+.user-name { font-weight: 600; font-size: 0.95rem; }
+.btn-logout { background: transparent; border: none; color: var(--muted); cursor: pointer; font-family: 'Outfit'; font-size: 0.85rem; }
+.btn-logout:hover { color: var(--red); }
+
+/* Main Dashboard Content */
+.dashboard-content {
+  flex: 1; padding: 32px 24px; max-width: 1100px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start;
+}
+
+/* Stat Cards */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface); backdrop-filter: var(--blur);
+  border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.stat-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; color: var(--text); }
+.stat-value.accent { color: var(--accent); }
+
+/* Feed & Sections */
+.section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.section-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+.card {
+  background: var(--surface); backdrop-filter: var(--blur);
+  border: 1px solid var(--border); border-radius: 16px;
+  padding: 24px; margin-bottom: 24px;
+}
+
+.expense-feed { display: flex; flex-direction: column; gap: 12px; }
+.expense-item {
+  display: flex; align-items: center; gap: 16px; padding: 16px;
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+  transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+.expense-item:hover { border-color: var(--border-focus); transform: translateX(4px); }
+.exp-icon {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--surface-hover);
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}
+.exp-details { flex: 1; }
+.exp-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 4px; }
+.exp-meta { font-size: 0.85rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.exp-amount { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 1.1rem; text-align: right; }
+.exp-amount .paid-by { font-size: 0.75rem; color: var(--muted); font-family: 'Outfit'; margin-top: 2px; }
+.btn-del {
+  width: 32px; height: 32px; border-radius: 8px; background: transparent; border: none;
+  color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+}
+.btn-del:hover { background: rgba(255,51,102,0.1); color: var(--red); }
+
+/* Balances Sidebar */
+.balance-list { display: flex; flex-direction: column; gap: 12px; }
+.balance-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.balance-item:last-child { border-bottom: none; }
+.bal-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--surface-hover);
+  display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem;
+}
+.bal-info { flex: 1; }
+.bal-name { font-weight: 600; font-size: 0.95rem; }
+.bal-amt { font-family: 'JetBrains Mono'; font-weight: 600; font-size: 0.95rem; }
+.bal-amt.positive { color: var(--green); }
+.bal-amt.negative { color: var(--red); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+.empty-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+.empty-desc { font-size: 0.9rem; line-height: 1.5; }
+
+/* ───── MODAL SYSTEM ───── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  z-index: 1000; opacity: 0; pointer-events: none; transition: all 0.3s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content {
+  background: var(--surface-solid); border: 1px solid var(--border); border-radius: 24px;
+  width: 100%; max-width: 500px; max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: var(--shadow); transform: translateY(20px) scale(0.98); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+.modal-header {
+  padding: 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+}
+.modal-header h3 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.btn-close {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--surface-hover); border: none;
+  color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: 0.2s;
+}
+.btn-close:hover { background: rgba(0,0,0,0.08); color: var(--text); }
+.modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 24px; border-top: 1px solid var(--border); }
+
+/* Specific Modal Elements */
+.member-tag {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+  background: var(--surface-hover); border: 1px solid var(--border); border-radius: 999px;
+  font-size: 0.85rem; font-weight: 500; margin: 0 8px 8px 0;
+}
+.member-tag .avatar {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #000;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem;
+}
+.member-tag .del { cursor: pointer; color: var(--muted); margin-left: 4px; }
+.member-tag .del:hover { color: var(--red); }
+
+/* Settlement View */
+.settlement-card {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(255, 122, 89, 0.05));
+  border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 24px;
+}
+.settlement-total { font-family: 'JetBrains Mono'; font-size: 2.2rem; font-weight: 700; color: var(--text); margin: 8px 0; }
+.settlement-label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+.transaction-list { display: flex; flex-direction: column; gap: 12px; }
+.transaction-item {
+  display: flex; align-items: center; justify-content: space-between; padding: 16px;
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+.trans-person { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.trans-arrow { color: var(--accent); font-weight: 800; font-family: 'JetBrains Mono'; padding: 0 10px; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg); padding: 12px 24px; border-radius: 999px;
+  font-weight: 600; font-size: 0.95rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  opacity: 0; pointer-events: none; transition: all 0.3s ease; z-index: 2000;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ───── NEW STYLES: Animations, Offline Game, Avatars, History ───── */
+.bg-animation {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+.coin {
+  position: absolute; width: 40px; height: 40px; background: radial-gradient(circle, #fde047, #eab308);
+  border-radius: 50%; opacity: 0.4; box-shadow: 0 4px 10px rgba(234, 179, 8, 0.4);
+  animation: floatUp linear infinite;
+}
+.coin::after {
+  content: '₹'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: rgba(0,0,0,0.2); font-weight: bold; font-size: 20px;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) rotate(0deg) scale(0.8); opacity: 0; }
+  20% { opacity: 0.6; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(-100px) rotate(360deg) scale(1.2); opacity: 0; }
+}
+
+.offline-overlay {
+  position: fixed; inset: 0; background: var(--surface-solid); z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s;
+}
+.offline-overlay.active { opacity: 1; pointer-events: auto; }
+#offlineGameCanvas { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; margin-top: 20px; box-shadow: var(--shadow); }
+
+.avatar-selector { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.avatar-option {
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+  background-size: cover; background-position: center; transition: 0.2s;
+}
+.avatar-option.selected { border-color: var(--accent); transform: scale(1.1); box-shadow: 0 0 10px var(--accent-glow); }
+
+.history-log-item {
+  display: flex; justify-content: space-between; align-items: center; padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.history-log-item:last-child { border-bottom: none; }
+
+.split-type-tabs { display: flex; gap: 8px; margin-bottom: 16px; background: var(--surface-hover); padding: 4px; border-radius: 12px; }
+.split-tab {
+  flex: 1; padding: 8px; text-align: center; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem; font-weight: 600; color: var(--muted); transition: 0.2s;
+}
+.split-tab.active { background: var(--surface-solid); color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+.dynamic-split-inputs { display: none; flex-direction: column; gap: 8px; margin-top: 16px; max-height: 200px; overflow-y: auto; padding-right: 8px;}
+.dynamic-split-inputs.active { display: flex; }
+.split-member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.split-member-row input { width: 100px; padding: 8px; text-align: right; }
+
+
+/* Responsive */
+@media (max-width: 800px) {
+  .dashboard-content { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr; }
+  .topbar-nav { display: none; } /* Could add a hamburger menu for mobile */
+  .mobile-fab-container {
+    display: flex; position: fixed; bottom: 20px; right: 20px; gap: 10px; z-index: 100;
+  }
+  .fab {
+    width: 50px; height: 50px; border-radius: 25px; background: var(--surface-solid);
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; box-shadow: var(--shadow); color: var(--text); cursor: pointer;
+  }
+  .fab.primary { background: var(--accent); color: #000; }
+}
+@media (min-width: 801px) { .mobile-fab-container { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- Background Animations -->
+<div class="bg-animation" id="bgAnimation"></div>
+
+<!-- Offline Game Overlay -->
+<div class="offline-overlay" id="offlineOverlay">
+  <div style="text-align:center;">
+    <h1 style="font-size:2.5rem;margin-bottom:10px;">You are Offline 🦖</h1>
+    <p style="color:var(--muted);margin-bottom:20px;">Play 'Catch the Coins' while you wait for connection!</p>
+    <div style="font-weight:bold;font-size:1.2rem;color:var(--accent);">Score: <span id="gameScore">0</span></div>
+    <canvas id="offlineGameCanvas" width="400" height="400"></canvas>
+    <p style="margin-top:16px;font-size:0.9rem;color:var(--muted);">Use Left / Right arrow keys to move the basket.</p>
+  </div>
+</div>
+
+
+<!-- ═══════════════ LOGIN PAGE ═══════════════ -->
+<div id="pageLogin" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"></div>
+        <div class="auth-logo-text"><span>Split</span>Wise</div>
+      </div>
+      <h2>Welcome Back</h2>
+      <p>Log in to manage your group expenses beautifully.</p>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="loginEmail" class="form-input" type="email" placeholder="you@example.com"/>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Choose an Avatar</label>
+        <div class="avatar-selector" id="regAvatarSelector">
+          <div class="avatar-option selected" style="background:var(--accent)" data-av="none"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/bottts/svg?seed=Robo')" data-av="https://api.dicebear.com/7.x/bottts/svg?seed=Robo"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure')" data-av="https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure"></div>
+        </div>
+      </div>
+<div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="loginPass" class="form-input" type="password" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">New to SplitWise Pro? <a onclick="showPage('pageRegister')">Create an account</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REGISTER PAGE ═══════════════ -->
+<div id="pageRegister" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"></div>
+        <div class="auth-logo-text"><span>Split</span>Wise</div>
+      </div>
+      <h2>Create Account</h2>
+      <p>Start tracking and settling bills with friends.</p>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input id="regName" class="form-input" type="text" placeholder="John Doe"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="regEmail" class="form-input" type="email" placeholder="you@example.com"/>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Choose an Avatar</label>
+        <div class="avatar-selector" id="regAvatarSelector">
+          <div class="avatar-option selected" style="background:var(--accent)" data-av="none"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/bottts/svg?seed=Robo')" data-av="https://api.dicebear.com/7.x/bottts/svg?seed=Robo"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure')" data-av="https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure"></div>
+        </div>
+      </div>
+<div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="regPass" class="form-input" type="password" placeholder="Min. 6 characters"/>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Sign Up</button>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('pageLogin')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN DASHBOARD ═══════════════ -->
+<div id="pageApp" class="page">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="icon"></div>
+      <div><span style="font-weight:300;">Split</span>Wise</div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn" onclick="openModal('modalPeople')">👥 People (<span id="countPeople">0</span>)</button>
+      <button class="nav-btn" onclick="openModal('modalQuickSplit')">⚡ Quick Split</button>
+      <button class="nav-btn" onclick="openModal('modalExpense')">🧾 Add Expense</button>
+      <button class="nav-btn" onclick="openModal('modalHistory')">📋 History</button>
+      <button class="nav-btn special" onclick="openSettleModal()">⚡ Settle Up</button>
+    </div>
+    <div class="user-profile">
+      <div class="user-name" id="navUserName">User</div>
+      <div class="user-avatar" id="navUserAvatar">U</div>
+      <button class="btn-logout" onclick="openModal('modalLoginHistory')" style="margin-right:10px;">Login Logs</button>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="main-column">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Group Spend</div>
+          <div class="stat-value" id="dashTotalSpend">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Expenses</div>
+          <div class="stat-value" id="dashYourSpend">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Entries</div>
+          <div class="stat-value accent" id="dashExpCount">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="min-height: 400px;">
+        <div class="section-title"><div class="dot"></div> Recent Expenses</div>
+        <div class="expense-feed" id="expenseFeed">
+          <div class="empty-state">
+            <div class="empty-icon">🧾</div>
+            <div class="empty-title">No expenses yet</div>
+            <div class="empty-desc">Click 'Add Expense' to start tracking your group's spending.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-column">
+      <div class="card">
+        <div class="section-title"><div class="dot" style="background:var(--purple)"></div> Current Balances</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Who owes whom based on current expenses.</p>
+        <div class="balance-list" id="balanceList">
+          <div class="empty-state" style="padding:20px;">
+            <div class="empty-title">All settled up!</div>
+          </div>
+        </div>
+        <button class="btn btn-accent" style="margin-top: 20px; padding: 10px;" onclick="openSettleModal()">⚡ Settle Up Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-fab-container">
+    <div class="fab" onclick="openModal('modalPeople')">👥</div>
+    <div class="fab" onclick="openModal('modalQuickSplit')">⚡</div>
+    <div class="fab primary" onclick="openModal('modalExpense')">➕</div>
+    <div class="fab" onclick="openSettleModal()" style="color:var(--accent)">⚡</div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- 1. People Modal -->
+<div class="modal-overlay" id="modalPeople" onmousedown="handleModalOverlayClick(event, 'modalPeople')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>👥 Manage Group Members</h3>
+      <button class="btn-close" onclick="closeModal('modalPeople')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Add a person</label>
+        <div style="display:flex;gap:10px;">
+          <input id="newMemName" class="form-input" type="text" placeholder="Name (e.g. Alice)"/>
+          <button class="btn btn-primary" style="width:auto;padding:0 24px;" onclick="addMember()">Add</button>
+        </div>
+      </div>
+      <div class="section-title" style="font-size:1rem;margin-top:24px;">Current Members</div>
+      <div id="membersListWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Add Expense Modal -->
+<div class="modal-overlay" id="modalExpense" onmousedown="handleModalOverlayClick(event, 'modalExpense')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🧾 Log New Expense</h3>
+      <button class="btn-close" onclick="closeModal('modalExpense')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="expDesc" class="form-input" type="text" placeholder="e.g. Dinner, Uber, Groceries"/>
+      </div>
+      <div style="display:flex;gap:16px;">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Amount (₹)</label>
+          <input id="expAmt" class="form-input" type="number" placeholder="0.00" min="0" step="0.01"/>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Category</label>
+          <select id="expCat" class="form-input">
+            <option value="🍽️ Food">🍽️ Food</option>
+            <option value="✈️ Travel">✈️ Travel</option>
+            <option value="🏨 Stay">🏨 Stay</option>
+            <option value="🎉 Fun">🎉 Fun</option>
+            <option value="📦 Other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Who Paid?</label>
+        <select id="expPaidBy" class="form-input"></select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">How to split?</label>
+        <div class="split-type-tabs">
+          <div class="split-tab active" data-type="equal" onclick="setSplitType('equal')">Equal</div>
+          <div class="split-tab" data-type="exact" onclick="setSplitType('exact')">Exact Amounts</div>
+          <div class="split-tab" data-type="percentage" onclick="setSplitType('percentage')">Percentage</div>
+        </div>
+        <div class="dynamic-split-inputs" id="dynamicSplitInputs"></div>
+        <div id="splitError" style="color:var(--red);font-size:0.85rem;margin-top:8px;display:none;"></div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-accent" onclick="addExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Settle Up Modal -->
+<div class="modal-overlay" id="modalSettle" onmousedown="handleModalOverlayClick(event, 'modalSettle')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>⚡ Settle Up</h3>
+      <button class="btn-close" onclick="closeModal('modalSettle')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settlement-card">
+        <div class="settlement-label">Total Group Spend</div>
+        <div class="settlement-total" id="settleTotalVal">₹0.00</div>
+      </div>
+      
+      <div class="section-title" style="font-size:1rem;">Suggested Transactions</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">How to settle all debts with the fewest payments.</p>
+      
+      <div class="transaction-list" id="transactionList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-accent" onclick="confirmSettlement()">✅ Mark as Settled & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. History Modal -->
+<div class="modal-overlay" id="modalHistory" onmousedown="handleModalOverlayClick(event, 'modalHistory')">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="modal-header">
+      <h3>📋 Past Settlements</h3>
+      <button class="btn-close" onclick="closeModal('modalHistory')">✕</button>
+    </div>
+    <div class="modal-body" id="historyList">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+</div>
+
+
+<!-- Login History Modal -->
+<div class="modal-overlay" id="modalLoginHistory" onmousedown="handleModalOverlayClick(event, 'modalLoginHistory')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🔐 Login History</h3>
+      <button class="btn-close" onclick="closeModal('modalLoginHistory')">✕</button>
+    </div>
+    <div class="modal-body" id="loginHistoryList">
+    </div>
+  </div>
+</div>
+
+<!-- 5. Quick Split Modal -->
+<div class="modal-overlay" id="modalQuickSplit" onmousedown="handleModalOverlayClick(event, 'modalQuickSplit')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>⚡ Quick Split</h3>
+      <button class="btn-close" onclick="closeModal('modalQuickSplit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Quickly divide a single total bill equally among all current members.</p>
+      <div class="form-group">
+        <label class="form-label">Total Bill Amount (₹)</label>
+        <div style="display:flex;gap:10px;">
+          <input id="quickTotal" class="form-input" type="number" placeholder="0.00" min="0" step="0.01"/>
+          <button class="btn btn-primary" style="width:auto;padding:0 24px;" onclick="calculateQuickSplit()">Calculate</button>
+        </div>
+      </div>
+      <div id="quickSplitResult" style="margin-top: 24px; display: none;">
+        <div class="settlement-card">
+          <div class="settlement-label">Each Person Pays</div>
+          <div class="settlement-total" id="quickShareVal" style="color:var(--accent)">₹0.00</div>
+        </div>
+        <div class="section-title" style="font-size:1rem;margin-top:16px;">Breakdown</div>
+        <div class="transaction-list" id="quickBreakdownList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Message</div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE & DATA MANAGEMENT
+// ═══════════════════════════════════════
+let currentUser = null;
+
+// User-specific data
+let members = [];
+let expenses = [];
+let historyList = [];
+
+let loginLogs = [];
+let currentSplitType = 'equal';
+
+// ═══════════════════════════════════════
+// API CALLS
+// ═══════════════════════════════════════
+
+async function apiCall(endpoint, method = 'GET', data = null) {
+  const config = {
+    method,
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (data) config.body = JSON.stringify(data);
+  
+  try {
+    const response = await fetch(endpoint, config);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('API Error:', error);
+    showToast('❌ Connection error. Please try again.');
+    throw error;
+  }
+}
+
+async function loadData() {
+  if (!currentUser) return;
+  try {
+    const data = await apiCall(`/api/data/${currentUser.email}`);
+    members = data.members || [];
+    expenses = data.expenses || [];
+    historyList = data.historyList || [];
+  } catch (error) {
+    console.error('Failed to load data:', error);
+  }
+}
+
+async function saveData() {
+  if (!currentUser) return;
+  try {
+    const data = { members, expenses, historyList };
+    await apiCall(`/api/data/${currentUser.email}`, 'POST', data);
+  } catch (error) {
+    console.error('Failed to save data:', error);
+  }
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function fmt(num) { return '₹' + parseFloat(num).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function initials(name) { return name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) || '?'; }
+function getColors(str) {
+  const c = ['#FF2A55', '#0066FF', '#8A2BE2', '#00C853', '#f5a623', '#4f8ef7'];
+  let hash = 0; for(let i=0; i<str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  return c[Math.abs(hash) % c.length];
+}
+
+function getAvatarHtml(name, avUrl, size=38) {
+  if(avUrl && avUrl !== 'none') {
+    return `<div class="user-avatar" style="width:${size}px;height:${size}px;background-image:url('${avUrl}');background-size:cover;background-position:center;"></div>`;
+  }
+  return `<div class="user-avatar" style="width:${size}px;height:${size}px;background:${getColors(name)}">${initials(name)}</div>`;
+}
+
+// Background Animation Logic
+function initBgAnimation() {
+  const bg = document.getElementById('bgAnimation');
+  bg.innerHTML = '';
+  for(let i=0; i<15; i++) {
+    const coin = document.createElement('div');
+    coin.className = 'coin';
+    coin.style.left = Math.random() * 100 + 'vw';
+    coin.style.animationDuration = (Math.random() * 5 + 5) + 's';
+    coin.style.animationDelay = (Math.random() * 5) + 's';
+    bg.appendChild(coin);
+  }
+}
+initBgAnimation();
+
+// Offline Game Logic
+const canvas = document.getElementById('offlineGameCanvas');
+const ctx = canvas ? canvas.getContext('2d') : null;
+let gameInterval;
+let game = { basket: 180, coins: [], score: 0, active: false };
+
+window.addEventListener('offline', () => {
+  document.getElementById('offlineOverlay').classList.add('active');
+  startGame();
+});
+window.addEventListener('online', () => {
+  document.getElementById('offlineOverlay').classList.remove('active');
+  stopGame();
+});
+
+function startGame() {
+  if(!ctx) return;
+  game = { basket: 180, coins: [], score: 0, active: true };
+  document.getElementById('gameScore').textContent = 0;
+  gameInterval = requestAnimationFrame(gameLoop);
+  document.addEventListener('keydown', gameInput);
+}
+function stopGame() {
+  game.active = false;
+  cancelAnimationFrame(gameInterval);
+  document.removeEventListener('keydown', gameInput);
+}
+function gameInput(e) {
+  if(e.key === 'ArrowLeft') game.basket = Math.max(0, game.basket - 30);
+  if(e.key === 'ArrowRight') game.basket = Math.min(350, game.basket + 30);
+}
+function gameLoop() {
+  if(!game.active) return;
+  ctx.clearRect(0,0,400,400);
+  
+  // Draw Basket
+  ctx.fillStyle = '#4F46E5';
+  ctx.fillRect(game.basket, 380, 50, 20);
+  
+  // Manage Coins
+  if(Math.random() < 0.05) {
+    game.coins.push({ x: Math.random() * 380, y: 0 });
+  }
+  
+  ctx.fillStyle = '#F59E0B';
+  for(let i=game.coins.length-1; i>=0; i--) {
+    let c = game.coins[i];
+    c.y += 3;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 10, 0, Math.PI*2);
+    ctx.fill();
+    
+    // Collision
+    if(c.y > 370 && c.x > game.basket && c.x < game.basket + 50) {
+      game.score += 10;
+      document.getElementById('gameScore').textContent = game.score;
+      game.coins.splice(i, 1);
+    } else if (c.y > 400) {
+      game.coins.splice(i, 1);
+    }
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+// Avatar selection UI logic
+let selectedRegAvatar = 'none';
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('avatar-option')) {
+    document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+    e.target.classList.add('selected');
+    selectedRegAvatar = e.target.getAttribute('data-av');
+  }
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════
+// UI & ROUTING
+// ═══════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+
+function openModal(id) { 
+  document.getElementById(id).classList.add('active'); 
+  if(id === 'modalExpense') setSplitType('equal');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function handleModalOverlayClick(e, id) {
+  if(e.target.id === id) closeModal(id);
+}
+
+// ═══════════════════════════════════════
+// AUTHENTICATION
+// ═══════════════════════════════════════
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('regPass').value;
+  if(!name || !email || !pass) return showToast('⚠️ Fill all fields');
+  
+  try {
+    const result = await apiCall('/api/register', 'POST', { name, email, password: pass, avatar: selectedRegAvatar });
+    if(result.success) {
+      showToast('✅ Account created! Please sign in.');
+      showPage('pageLogin');
+    } else {
+      showToast('❌ ' + result.message);
+    }
+  } catch (error) {
+    showToast('❌ Registration failed');
+  }
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  
+  try {
+    const result = await apiCall('/api/login', 'POST', { email, password: pass });
+    if(result.success) {
+      currentUser = result.user;
+      members = result.data.members || [];
+      expenses = result.data.expenses || [];
+      historyList = result.data.historyList || [];
+      
+      // Load login history
+      try {
+        loginLogs = await apiCall(`/api/login-history?email=${email}`);
+      } catch (e) {
+        loginLogs = [];
+      }
+      
+      renderLoginHistory();
+      initDashboard();
+      showPage('pageApp');
+    } else {
+      showToast('❌ ' + result.message);
+    }
+  } catch (error) {
+    showToast('❌ Login failed');
+  }
+}
+
+function renderLoginHistory() {
+  const list = document.getElementById('loginHistoryList');
+  if(!list) return;
+  const userLogs = loginLogs.filter(l => l.email === (currentUser?currentUser.email:''));
+  if(!userLogs.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-title">No history found.</div></div>`;
+    return;
+  }
+  list.innerHTML = userLogs.map(l => `
+    <div class="history-log-item">
+      <div>
+        <div style="font-weight:600;font-size:0.9rem;">Successful Login</div>
+        <div style="font-size:0.75rem;color:var(--muted);">${l.device}</div>
+      </div>
+      <div style="font-family:'JetBrains Mono';font-size:0.85rem;color:var(--muted);">
+        ${new Date(l.time).toLocaleString()}
+      </div>
+    </div>
+  `).join('');
+}
+
+function doLogout() {
+  saveData(); currentUser = null;
+  document.getElementById('loginPass').value = '';
+  showPage('pageLogin');
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD LOGIC
+// ═══════════════════════════════════════
+function initDashboard() {
+  document.getElementById('navUserName').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('navUserAvatar').outerHTML = getAvatarHtml(currentUser.name, currentUser.avatar, 38);
+  document.querySelector('.user-avatar').id = 'navUserAvatar';
+  refreshUI();
+}
+
+function refreshUI() {
+  document.getElementById('countPeople').textContent = members.length;
+  
+  // Update Modals
+  renderMembersModal();
+  populateExpensePayerDropdown();
+  
+  // Calculate Totals
+  const totalSpend = expenses.reduce((s, e) => s + e.amount, 0);
+  const mySpend = expenses.filter(e => e.paidBy === currentUser.name).reduce((s,e) => s+e.amount, 0);
+  
+  document.getElementById('dashTotalSpend').textContent = fmt(totalSpend);
+  document.getElementById('dashYourSpend').textContent = fmt(mySpend);
+  document.getElementById('dashExpCount').textContent = expenses.length;
+  
+  renderExpenseFeed();
+  renderBalances();
+}
+
+// ═══════════════════════════════════════
+// PEOPLE MANAGEMENT
+// ═══════════════════════════════════════
+
+function renderMembersModal() {
+  const wrap = document.getElementById('membersListWrap');
+  wrap.innerHTML = members.map(m => {
+    let u = currentUser; // Since we only have one user in this setup
+    let avHtml = getAvatarHtml(m.name, u && u.name === m.name ? u.avatar : 'none', 24);
+    return `
+    <div class="member-tag">
+      ${avHtml}
+      ${m.name} ${m.isOwner ? '(You)' : ''}
+      ${!m.isOwner ? `<span class="del" onclick="removeMember('${m.id}')">✕</span>` : ''}
+    </div>
+  `}).join('');
+}
+
+async function addMember() {
+  const input = document.getElementById('newMemName');
+  const name = input.value.trim();
+  if(!name) return;
+  if(members.find(m => m.name.toLowerCase() === name.toLowerCase())) return showToast('⚠️ Person already exists');
+  
+  try {
+    const result = await apiCall(`/api/members/${currentUser.email}`, 'POST', { name });
+    if(result.success) {
+      members = result.members;
+      input.value = '';
+      refreshUI();
+      showToast(`✅ Added ${name}`);
+    } else {
+      showToast('❌ ' + result.message);
+    }
+  } catch (error) {
+    showToast('❌ Failed to add member');
+  }
+}
+
+async function removeMember(id) {
+  const mem = members.find(m=>m.id===id);
+  try {
+    const result = await apiCall(`/api/members/${currentUser.email}/${id}`, 'DELETE');
+    if(result.success) {
+      members = members.filter(m => m.id !== id);
+      refreshUI();
+    } else {
+      showToast('❌ ' + result.message);
+    }
+  } catch (error) {
+    showToast('❌ Failed to remove member');
+  }
+}
+
+// ═══════════════════════════════════════
+// EXPENSE MANAGEMENT
+// ═══════════════════════════════════════
+
+function setSplitType(type) {
+  currentSplitType = type;
+  document.querySelectorAll('.split-tab').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.split-tab[data-type="${type}"]`).classList.add('active');
+  
+  const container = document.getElementById('dynamicSplitInputs');
+  const err = document.getElementById('splitError');
+  err.style.display = 'none';
+  
+  if(type === 'equal') {
+    container.classList.remove('active');
+  } else {
+    container.classList.add('active');
+    let placeholder = type === 'percentage' ? '0 %' : '₹0.00';
+    container.innerHTML = members.map(m => `
+      <div class="split-member-row">
+        <span>${m.name}</span>
+        <input type="number" class="form-input split-val-input" data-name="${m.name}" placeholder="${placeholder}" min="0" step="0.01">
+      </div>
+    `).join('');
+  }
+}
+
+function populateExpensePayerDropdown() {
+  const sel = document.getElementById('expPaidBy');
+  sel.innerHTML = members.map(m => `<option value="${m.name}" ${m.isOwner?'selected':''}>${m.name}</option>`).join('');
+}
+
+async function addExpense() {
+  const desc = document.getElementById('expDesc').value.trim();
+  const amt = parseFloat(document.getElementById('expAmt').value);
+  const cat = document.getElementById('expCat').value;
+  const paidBy = document.getElementById('expPaidBy').value;
+  const err = document.getElementById('splitError');
+  err.style.display = 'none';
+  
+  if(!desc || !amt || amt <= 0) return showToast('⚠️ Enter valid description and amount');
+  if(members.length < 2) return showToast('⚠️ Add more people to split with first!');
+  
+  let splitDetails = {};
+  
+  if(currentSplitType === 'equal') {
+    const share = amt / members.length;
+    members.forEach(m => splitDetails[m.name] = share);
+  } else {
+    let inputs = document.querySelectorAll('.split-val-input');
+    let totalInput = 0;
+    inputs.forEach(inp => {
+      let val = parseFloat(inp.value) || 0;
+      totalInput += val;
+      splitDetails[inp.getAttribute('data-name')] = val;
+    });
+    
+    if(currentSplitType === 'percentage') {
+      if(Math.abs(totalInput - 100) > 0.01) {
+        err.textContent = `Percentages must add up to 100%. Currently: ${totalInput}%`;
+        err.style.display = 'block';
+        return;
+      }
+      // Convert % to actual amounts
+      for(let k in splitDetails) splitDetails[k] = (splitDetails[k] / 100) * amt;
+    } else if(currentSplitType === 'exact') {
+      if(Math.abs(totalInput - amt) > 0.01) {
+        err.textContent = `Exact amounts must add up to the total (₹${amt}). Currently: ₹${totalInput}`;
+        err.style.display = 'block';
+        return;
+      }
+    }
+  }
+  
+  try {
+    const expenseData = { desc, amount: amt, cat, paidBy, splitType: currentSplitType, splitDetails };
+    const result = await apiCall(`/api/expenses/${currentUser.email}`, 'POST', expenseData);
+    if(result.success) {
+      expenses.push(result.expense);
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmt').value = '';
+      refreshUI();
+      closeModal('modalExpense');
+      showToast('✅ Expense logged!');
+    } else {
+      showToast('❌ Failed to add expense');
+    }
+  } catch (error) {
+    showToast('❌ Failed to add expense');
+  }
+}
+
+async function deleteExpense(id) {
+  try {
+    const result = await apiCall(`/api/expenses/${currentUser.email}/${id}`, 'DELETE');
+    if(result.success) {
+      expenses = expenses.filter(e => e.id !== id);
+      refreshUI();
+    }
+  } catch (error) {
+    showToast('❌ Failed to delete expense');
+  }
+}
+
+function renderExpenseFeed() {
+  const feed = document.getElementById('expenseFeed');
+  if(!expenses.length) {
+    feed.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🧾</div>
+        <div class="empty-title">No expenses yet</div>
+        <div class="empty-desc">Click 'Add Expense' to start tracking.</div>
+      </div>`;
+    return;
+  }
+  
+  feed.innerHTML = [...expenses].reverse().map(e => `
+    <div class="expense-item">
+      <div class="exp-icon">${e.cat.split(' ')[0]}</div>
+      <div class="exp-details">
+        <div class="exp-title">${e.desc}</div>
+        <div class="exp-meta">
+          <span>${new Date(e.date).toLocaleDateString('en-IN', {month:'short', day:'numeric'})}</span>
+          <span>•</span>
+          <span>${e.cat.substring(3)}</span>
+        </div>
+      </div>
+      <div class="exp-amount">
+        ${fmt(e.amount)}
+        <div class="paid-by">Paid by ${e.paidBy}</div>
+      </div>
+      <button class="btn-del" onclick="deleteExpense('${e.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// BALANCES & SETTLEMENT ALGORITHM
+// ═══════════════════════════════════════
+
+function computeBalances() {
+  let bals = {};
+  members.forEach(m => bals[m.name] = 0);
+  
+  const numMembers = members.length;
+  if(numMembers === 0) return bals;
+  
+  expenses.forEach(e => {
+    if(bals[e.paidBy] !== undefined) bals[e.paidBy] += e.amount;
+    
+    // If it's an old expense without splitDetails, fallback to equal
+    if(!e.splitDetails) {
+      const share = e.amount / numMembers;
+      members.forEach(m => bals[m.name] -= share);
+    } else {
+      for(let name in e.splitDetails) {
+        if(bals[name] !== undefined) bals[name] -= e.splitDetails[name];
+      }
+    }
+  });
+  
+  return bals;
+}
+
+function renderBalances() {
+  const list = document.getElementById('balanceList');
+  if(!expenses.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="empty-title" style="font-size:0.9rem;">No active expenses.</div></div>';
+    return;
+  }
+  
+  const bals = computeBalances();
+  let html = '';
+  Object.entries(bals).sort((a,b)=>b[1]-a[1]).forEach(([name, amt]) => {
+    if(Math.abs(amt) < 0.01) return; // ignore 0 balances due to floating point
+    const isPos = amt > 0;
+    html += `
+      <div class="balance-item">
+        <div class="bal-avatar" style="background:${getColors(name)}">${initials(name)}</div>
+        <div class="bal-info">
+          <div class="bal-name">${name}</div>
+          <div style="font-size:0.75rem;color:var(--muted)">${isPos ? 'Gets back' : 'Owes'}</div>
+        </div>
+        <div class="bal-amt ${isPos ? 'positive' : 'negative'}">
+          ${isPos ? '+' : ''}${fmt(Math.abs(amt))}
+        </div>
+      </div>
+    `;
+  });
+  
+  list.innerHTML = html || '<div class="empty-state" style="padding:20px;"><div class="empty-title" style="font-size:0.9rem;">All settled up!</div></div>';
+}
+
+function generateTransactions() {
+  const bals = computeBalances();
+  let debtors = [];
+  let creditors = [];
+  
+  Object.entries(bals).forEach(([name, amt]) => {
+    if(amt < -0.01) debtors.push({name, amt: Math.abs(amt)});
+    else if(amt > 0.01) creditors.push({name, amt});
+  });
+  
+  // Sort descending
+  debtors.sort((a,b) => b.amt - a.amt);
+  creditors.sort((a,b) => b.amt - a.amt);
+  
+  let transactions = [];
+  let i = 0, j = 0;
+  
+  while(i < debtors.length && j < creditors.length) {
+    let debtor = debtors[i];
+    let creditor = creditors[j];
+    
+    let settleAmt = Math.min(debtor.amt, creditor.amt);
+    
+    transactions.push({
+      from: debtor.name,
+      to: creditor.name,
+      amount: settleAmt
+    });
+    
+    debtor.amt -= settleAmt;
+    creditor.amt -= settleAmt;
+    
+    if(debtor.amt < 0.01) i++;
+    if(creditor.amt < 0.01) j++;
+  }
+  return transactions;
+}
+
+async function openSettleModal() {
+  const totalSpend = expenses.reduce((s, e) => s + e.amount, 0);
+  document.getElementById('settleTotalVal').textContent = fmt(totalSpend);
+  
+  const trans = generateTransactions();
+  const list = document.getElementById('transactionList');
+  
+  if(!trans.length) {
+    list.innerHTML = `
+      <div class="empty-state" style="padding:20px">
+        <div class="empty-title">Balances are settled!</div>
+        <div class="empty-desc">There are no outstanding debts.</div>
+      </div>
+    `;
+  } else {
+    list.innerHTML = trans.map(t => `
+      <div class="transaction-item">
+        <div class="trans-person">
+          <div class="bal-avatar" style="background:${getColors(t.from)}">${initials(t.from)}</div>
+          ${t.from}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;font-weight:700;">Owes</div>
+          <div class="trans-arrow">→</div>
+        </div>
+        <div class="trans-person">
+          ${t.to}
+          <div class="bal-avatar" style="background:${getColors(t.to)}">${initials(t.to)}</div>
+        </div>
+        <div style="font-family:'JetBrains Mono';font-size:1.1rem;font-weight:700;color:var(--green);margin-left:auto;">
+          ${fmt(t.amount)}
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  openModal('modalSettle');
+}
+
+async function confirmSettlement() {
+  if(!expenses.length) return showToast('⚠️ Nothing to settle!');
+  
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const trans = generateTransactions();
+  
+  try {
+    const result = await apiCall(`/api/settlement/${currentUser.email}`, 'POST', {
+      totalSpend: total,
+      expenseCount: expenses.length,
+      transactions: trans
+    });
+    
+    if(result.success) {
+      historyList.unshift(result.settlement);
+      expenses = []; // Clear current expenses
+      refreshUI();
+      renderHistory();
+      closeModal('modalSettle');
+      showToast('✅ Group settled and saved to history!');
+    } else {
+      showToast('❌ Failed to save settlement');
+    }
+  } catch (error) {
+    showToast('❌ Failed to save settlement');
+  }
+}
+
+// ═══════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════
+async function renderHistory() {
+  const list = document.getElementById('historyList');
+  try {
+    const data = await apiCall(`/api/history/${currentUser.email}`);
+    if(!data.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No history yet</div>
+        </div>
+      `;
+      return;
+    }
+    
+    list.innerHTML = data.map(h => `
+      <div style="background:rgba(0,0,0,0.03);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+          <div>
+            <div style="font-weight:700;font-size:1.1rem;">${new Date(h.date).toLocaleDateString('en-IN', {month:'long', day:'numeric', year:'numeric'})}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${h.expenseCount} expenses cleared</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:'JetBrains Mono';font-size:1.4rem;font-weight:700;color:var(--accent);">${fmt(h.totalSpend)}</div>
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Total Trip Spend</div>
+          </div>
+        </div>
+        
+        <div style="font-size:0.85rem;font-weight:600;color:var(--muted);margin-bottom:8px;">SETTLEMENTS MADE</div>
+        ${h.transactions.map(t => `
+          <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:0.95rem;">
+            <div><span style="font-weight:600;">${t.from}</span> paid <span style="font-weight:600;">${t.to}</span></div>
+            <div style="font-family:'JetBrains Mono';color:var(--green);font-weight:600;">${fmt(t.amount)}</div>
+          </div>
+        `).join('') || '<div style="font-size:0.9rem;color:var(--muted);">Everyone was even.</div>'}
+      </div>
+    `).join('');
+  } catch (error) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-title">Failed to load history</div></div>';
+  }
+}
+
+// ═══════════════════════════════════════
+// QUICK SPLIT
+// ═══════════════════════════════════════
+function calculateQuickSplit() {
+  const total = parseFloat(document.getElementById('quickTotal').value);
+  if(!total || total <= 0) return showToast('⚠️ Enter a valid total amount');
+  if(members.length === 0) return showToast('⚠️ Add people first!');
+  
+  const share = total / members.length;
+  document.getElementById('quickShareVal').textContent = fmt(share);
+  
+  const list = document.getElementById('quickBreakdownList');
+  list.innerHTML = members.map(m => `
+    <div class="transaction-item" style="padding:12px;">
+      <div class="trans-person">
+        <div class="bal-avatar" style="background:${getColors(m.name)}">${initials(m.name)}</div>
+        ${m.name}
+      </div>
+      <div style="font-family:'JetBrains Mono';font-size:1rem;font-weight:600;color:var(--text);">
+        ${fmt(share)}
+      </div>
+    </div>
+  `).join('');
+  
+  document.getElementById('quickSplitResult').style.display = 'block';
+}
+
+// Ensure history is rendered initially
+setTimeout(() => {
+  if(currentUser) renderHistory();
+}, 100);
+</script>
+</body>
+</html>
+
+<!-- Background Animations -->
+<div class="bg-animation" id="bgAnimation"></div>
+
+<!-- Offline Game Overlay -->
+<div class="offline-overlay" id="offlineOverlay">
+  <div style="text-align:center;">
+    <h1 style="font-size:2.5rem;margin-bottom:10px;">You are Offline 🦖</h1>
+    <p style="color:var(--muted);margin-bottom:20px;">Play 'Catch the Coins' while you wait for connection!</p>
+    <div style="font-weight:bold;font-size:1.2rem;color:var(--accent);">Score: <span id="gameScore">0</span></div>
+    <canvas id="offlineGameCanvas" width="400" height="400"></canvas>
+    <p style="margin-top:16px;font-size:0.9rem;color:var(--muted);">Use Left / Right arrow keys to move the basket.</p>
+  </div>
+</div>
+
+
+<!-- ═══════════════ LOGIN PAGE ═══════════════ -->
+<div id="pageLogin" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"></div>
+        <div class="auth-logo-text"><span>Split</span>Wise</div>
+      </div>
+      <h2>Welcome Back</h2>
+      <p>Log in to manage your group expenses beautifully.</p>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="loginEmail" class="form-input" type="email" placeholder="you@example.com"/>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Choose an Avatar</label>
+        <div class="avatar-selector" id="regAvatarSelector">
+          <div class="avatar-option selected" style="background:var(--accent)" data-av="none"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/bottts/svg?seed=Robo')" data-av="https://api.dicebear.com/7.x/bottts/svg?seed=Robo"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure')" data-av="https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure"></div>
+        </div>
+      </div>
+<div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="loginPass" class="form-input" type="password" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">New to SplitWise Pro? <a onclick="showPage('pageRegister')">Create an account</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REGISTER PAGE ═══════════════ -->
+<div id="pageRegister" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"></div>
+        <div class="auth-logo-text"><span>Split</span>Wise</div>
+      </div>
+      <h2>Create Account</h2>
+      <p>Start tracking and settling bills with friends.</p>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input id="regName" class="form-input" type="text" placeholder="John Doe"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="regEmail" class="form-input" type="email" placeholder="you@example.com"/>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Choose an Avatar</label>
+        <div class="avatar-selector" id="regAvatarSelector">
+          <div class="avatar-option selected" style="background:var(--accent)" data-av="none"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka')" data-av="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/bottts/svg?seed=Robo')" data-av="https://api.dicebear.com/7.x/bottts/svg?seed=Robo"></div>
+          <div class="avatar-option" style="background-image:url('https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure')" data-av="https://api.dicebear.com/7.x/adventurer/svg?seed=Adventure"></div>
+        </div>
+      </div>
+<div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="regPass" class="form-input" type="password" placeholder="Min. 6 characters"/>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Sign Up</button>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('pageLogin')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN DASHBOARD ═══════════════ -->
+<div id="pageApp" class="page">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="icon"></div>
+      <div><span style="font-weight:300;">Split</span>Wise</div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn" onclick="openModal('modalPeople')">👥 People (<span id="countPeople">0</span>)</button>
+      <button class="nav-btn" onclick="openModal('modalQuickSplit')">⚡ Quick Split</button>
+      <button class="nav-btn" onclick="openModal('modalExpense')">🧾 Add Expense</button>
+      <button class="nav-btn" onclick="openModal('modalHistory')">📋 History</button>
+      <button class="nav-btn special" onclick="openSettleModal()">⚡ Settle Up</button>
+    </div>
+    <div class="user-profile">
+      <div class="user-name" id="navUserName">User</div>
+      <div class="user-avatar" id="navUserAvatar">U</div>
+      <button class="btn-logout" onclick="openModal('modalLoginHistory')" style="margin-right:10px;">Login Logs</button>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="main-column">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Group Spend</div>
+          <div class="stat-value" id="dashTotalSpend">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Expenses</div>
+          <div class="stat-value" id="dashYourSpend">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Entries</div>
+          <div class="stat-value accent" id="dashExpCount">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="min-height: 400px;">
+        <div class="section-title"><div class="dot"></div> Recent Expenses</div>
+        <div class="expense-feed" id="expenseFeed">
+          <div class="empty-state">
+            <div class="empty-icon">🧾</div>
+            <div class="empty-title">No expenses yet</div>
+            <div class="empty-desc">Click 'Add Expense' to start tracking your group's spending.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-column">
+      <div class="card">
+        <div class="section-title"><div class="dot" style="background:var(--purple)"></div> Current Balances</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Who owes whom based on current expenses.</p>
+        <div class="balance-list" id="balanceList">
+          <div class="empty-state" style="padding:20px;">
+            <div class="empty-title" style="font-size:0.9rem;">All settled up!</div>
+          </div>
+        </div>
+        <button class="btn btn-accent" style="margin-top: 20px; padding: 10px;" onclick="openSettleModal()">⚡ Settle Up Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-fab-container">
+    <div class="fab" onclick="openModal('modalPeople')">👥</div>
+    <div class="fab" onclick="openModal('modalQuickSplit')">⚡</div>
+    <div class="fab primary" onclick="openModal('modalExpense')">➕</div>
+    <div class="fab" onclick="openSettleModal()" style="color:var(--accent)">⚡</div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- 1. People Modal -->
+<div class="modal-overlay" id="modalPeople" onmousedown="handleModalOverlayClick(event, 'modalPeople')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>👥 Manage Group Members</h3>
+      <button class="btn-close" onclick="closeModal('modalPeople')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Add a person</label>
+        <div style="display:flex;gap:10px;">
+          <input id="newMemName" class="form-input" type="text" placeholder="Name (e.g. Alice)"/>
+          <button class="btn btn-primary" style="width:auto;padding:0 24px;" onclick="addMember()">Add</button>
+        </div>
+      </div>
+      <div class="section-title" style="font-size:1rem;margin-top:24px;">Current Members</div>
+      <div id="membersListWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Add Expense Modal -->
+<div class="modal-overlay" id="modalExpense" onmousedown="handleModalOverlayClick(event, 'modalExpense')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🧾 Log New Expense</h3>
+      <button class="btn-close" onclick="closeModal('modalExpense')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="expDesc" class="form-input" type="text" placeholder="e.g. Dinner, Uber, Groceries"/>
+      </div>
+      <div style="display:flex;gap:16px;">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Amount (₹)</label>
+          <input id="expAmt" class="form-input" type="number" placeholder="0.00" min="0" step="0.01"/>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Category</label>
+          <select id="expCat" class="form-input">
+            <option value="🍽️ Food">🍽️ Food</option>
+            <option value="✈️ Travel">✈️ Travel</option>
+            <option value="🏨 Stay">🏨 Stay</option>
+            <option value="🎉 Fun">🎉 Fun</option>
+            <option value="📦 Other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Who Paid?</label>
+        <select id="expPaidBy" class="form-input"></select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">How to split?</label>
+        <div class="split-type-tabs">
+          <div class="split-tab active" data-type="equal" onclick="setSplitType('equal')">Equal</div>
+          <div class="split-tab" data-type="exact" onclick="setSplitType('exact')">Exact Amounts</div>
+          <div class="split-tab" data-type="percentage" onclick="setSplitType('percentage')">Percentage</div>
+        </div>
+        <div class="dynamic-split-inputs" id="dynamicSplitInputs"></div>
+        <div id="splitError" style="color:var(--red);font-size:0.85rem;margin-top:8px;display:none;"></div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-accent" onclick="addExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Settle Up Modal -->
+<div class="modal-overlay" id="modalSettle" onmousedown="handleModalOverlayClick(event, 'modalSettle')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>⚡ Settle Up</h3>
+      <button class="btn-close" onclick="closeModal('modalSettle')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settlement-card">
+        <div class="settlement-label">Total Group Spend</div>
+        <div class="settlement-total" id="settleTotalVal">₹0.00</div>
+      </div>
+      
+      <div class="section-title" style="font-size:1rem;">Suggested Transactions</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">How to settle all debts with the fewest payments.</p>
+      
+      <div class="transaction-list" id="transactionList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-accent" onclick="confirmSettlement()">✅ Mark as Settled & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. History Modal -->
+<div class="modal-overlay" id="modalHistory" onmousedown="handleModalOverlayClick(event, 'modalHistory')">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="modal-header">
+      <h3>📋 Past Settlements</h3>
+      <button class="btn-close" onclick="closeModal('modalHistory')">✕</button>
+    </div>
+    <div class="modal-body" id="historyList">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+</div>
+
+
+<!-- Login History Modal -->
+<div class="modal-overlay" id="modalLoginHistory" onmousedown="handleModalOverlayClick(event, 'modalLoginHistory')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🔐 Login History</h3>
+      <button class="btn-close" onclick="closeModal('modalLoginHistory')">✕</button>
+    </div>
+    <div class="modal-body" id="loginHistoryList">
+    </div>
+  </div>
+</div>
+
+<!-- 5. Quick Split Modal -->
+<div class="modal-overlay" id="modalQuickSplit" onmousedown="handleModalOverlayClick(event, 'modalQuickSplit')">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>⚡ Quick Split</h3>
+      <button class="btn-close" onclick="closeModal('modalQuickSplit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Quickly divide a single total bill equally among all current members.</p>
+      <div class="form-group">
+        <label class="form-label">Total Bill Amount (₹)</label>
+        <div style="display:flex;gap:10px;">
+          <input id="quickTotal" class="form-input" type="number" placeholder="0.00" min="0" step="0.01"/>
+          <button class="btn btn-primary" style="width:auto;padding:0 24px;" onclick="calculateQuickSplit()">Calculate</button>
+        </div>
+      </div>
+      <div id="quickSplitResult" style="margin-top: 24px; display: none;">
+        <div class="settlement-card">
+          <div class="settlement-label">Each Person Pays</div>
+          <div class="settlement-total" id="quickShareVal" style="color:var(--accent)">₹0.00</div>
+        </div>
+        <div class="section-title" style="font-size:1rem;margin-top:16px;">Breakdown</div>
+        <div class="transaction-list" id="quickBreakdownList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Message</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
